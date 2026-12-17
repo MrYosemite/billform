@@ -1,0 +1,14 @@
+{
+  "id" : "negative/corrupted",
+  "category" : "corrupted",
+  "measuredAt" : "2026-12-12T10:54:31.813563Z",
+  "setup" : {
+    "firstReading" : "gemini-3.5-flash-lite, thinking minimal, one retry after 2 s, 20 s per call",
+    "secondReading" : "gemini-3.8-flash, thinking low, 60 s per call, only if a field is LOW or fails validation"
+  },
+  "outcome" : "error",
+  "status" : 422,
+  "code" : "PDF_UNREADABLE",
+  "logLinesWithBillValues" : 0,
+  "sha256" : "4ec324a06ec2619c47376a6b537aec765afe355471f2e6736c99098520c92725"
+}

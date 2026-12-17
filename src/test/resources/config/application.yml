@@ -1,0 +1,4 @@
+# Tests never touch the demo database in data/: their own lives in target/ and goes with mvn clean.
+app:
+  database:
+    file: target/test-db/billform-db

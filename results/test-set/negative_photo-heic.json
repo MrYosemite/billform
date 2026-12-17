@@ -1,0 +1,14 @@
+{
+  "id" : "negative/photo-heic",
+  "category" : "wrong type",
+  "measuredAt" : "2026-12-12T10:54:31.817020Z",
+  "setup" : {
+    "firstReading" : "gemini-3.5-flash-lite, thinking minimal, one retry after 2 s, 20 s per call",
+    "secondReading" : "gemini-3.8-flash, thinking low, 60 s per call, only if a field is LOW or fails validation"
+  },
+  "outcome" : "error",
+  "status" : 415,
+  "code" : "UNSUPPORTED_FILE_TYPE",
+  "logLinesWithBillValues" : 0,
+  "sha256" : "a075c59cab66bca5b4ffba5d419450c0de9406011c03d4a9a78957a95e85a7a3"
+}

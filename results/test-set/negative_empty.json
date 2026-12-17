@@ -1,0 +1,14 @@
+{
+  "id" : "negative/empty",
+  "category" : "empty file",
+  "measuredAt" : "2026-12-12T10:54:31.814170Z",
+  "setup" : {
+    "firstReading" : "gemini-3.5-flash-lite, thinking minimal, one retry after 2 s, 20 s per call",
+    "secondReading" : "gemini-3.8-flash, thinking low, 60 s per call, only if a field is LOW or fails validation"
+  },
+  "outcome" : "error",
+  "status" : 400,
+  "code" : "EMPTY_FILE",
+  "logLinesWithBillValues" : 0,
+  "sha256" : "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

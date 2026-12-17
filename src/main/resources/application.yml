@@ -1,0 +1,111 @@
+spring:
+  application:
+    name: billform
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      # Spring's default is 1 MB, below many scanned bills. Phone photos are usually under 10 MB;
+      # a larger file is refused with 413 before it is read.
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+server:
+  servlet:
+    session:
+      timeout: 30m
+
+app:
+  users:
+    # From .env only. A missing password is generated at startup and logged once (demo only).
+    admin:
+      username: ${BILLFORM_ADMIN_USER:admin}
+      password: ${BILLFORM_ADMIN_PASSWORD:}
+    operator:
+      username: ${BILLFORM_OPERATOR_USER:operator}
+      password: ${BILLFORM_OPERATOR_PASSWORD:}
+  upload:
+    # How many bills one upload may hold, and how many are read at once (each is a model call). The page
+    # reads both, and the file size limit above, from GET /api/upload-limits; the server refuses a reading
+    # over max-parallel for one user with 429. Why 10: see the README.
+    max-files: 10
+    max-parallel: 2
+  database:
+    # The embedded H2 database of submissions (H2 adds .mv.db). It holds personal data, so data/ is in
+    # .gitignore. A relative path is resolved against the project folder.
+    file: data/billform-db
+  document:
+    # Page 1 of a Greek bill usually holds all five fields; page 2 is a margin for other layouts.
+    max-pages: 2
+    # Claude (4.7 and later) accepts up to 2576 px on the long edge and 4784 visual tokens per image,
+    # one token per 28x28 px tile: 4784 x 28 x 28 = 3.75 MP. 3.6 MP leaves room for partly filled
+    # tiles, so Claude never resizes the image again. A 200 DPI A4 scan is about this size.
+    max-long-edge-px: 2576
+    max-page-pixels: 3600000
+    jpeg-quality: 0.85
+    max-source-pixels: 50000000
+
+  model:
+    # Whose API reads every bill: gemini or anthropic. Each needs its own key in the environment,
+    # GEMINI_API_KEY or ANTHROPIC_API_KEY (see .env.example).
+    provider: gemini
+    # Reads every bill: the cheapest and fastest setting that read the sample bills right (results/).
+    # For Claude: provider anthropic, name claude-haiku-5-5, effort low.
+    name: gemini-3.5-flash-lite
+    # How much the model thinks before answering: Gemini's thinking level or Claude's effort level.
+    # Set explicitly so that a change of model does not silently change it (defaults differ between
+    # models). minimal is Flash-Lite's lowest; Claude has no minimal.
+    effort: minimal
+    # Longest wait for one call of this model, which usually answers in seconds; the SDKs wait far
+    # longer by default (Anthropic's: 10 minutes).
+    timeout: 20s
+    # Wait before this model's one retry (timeouts, rate limits, server errors only).
+    retry-backoff: 2s
+    # Reads the bill again only when the first reading has a field with LOW confidence or a value that
+    # fails validation, and replaces only those fields. Made once, never retried. Remove to read once.
+    second-reading:
+      # Named in full, so that switching the first model's provider cannot leave this one pointing at
+      # a model the new provider does not have. Its key must be set too.
+      provider: gemini
+      name: gemini-3.8-flash
+      # gemini-3.8-flash accepts low, medium or high: low is the cheapest. Raise it if second readings
+      # still leave fields to check.
+      effort: low
+      # A larger model that thinks first: under heavy load a call can take tens of seconds.
+      timeout: 60s
+    # Upper limit on a reply. The model's thinking counts toward it as well as the JSON answer.
+    max-tokens: 16000
+  pricing:
+    # Prices change: the cost of every call says which price and which day it used (results/).
+    # ECB euro reference rate on 2026-12-11, quoted as US dollars for one euro:
+    # https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
+    usd-per-eur: 1.0820
+    # Every model app.model names needs a price here, or the app does not start. Thinking tokens are
+    # billed as output by both providers. Free-tier calls cost nothing; these are the paid prices.
+    # valid-until (optional) is the last day of a price whose change is announced: calls after it log
+    # a warning, once per model, until the new price is set here.
+    models:
+      - model: gemini-3.5-flash-lite
+        input-usd-per-million-tokens: 0.30
+        output-usd-per-million-tokens: 2.50
+        source: https://ai.google.dev/gemini-api/docs/pricing
+        read-on: 2026-12-11
+      # Introductory price; from 1 Jan 2027 it is 1.50 input and 7.50 output.
+      - model: gemini-3.8-flash
+        input-usd-per-million-tokens: 0.75
+        output-usd-per-million-tokens: 3.75
+        source: https://ai.google.dev/gemini-api/docs/pricing
+        read-on: 2026-12-11
+        valid-until: 2026-12-31
+      - model: claude-opus-5-5
+        input-usd-per-million-tokens: 4.00
+        output-usd-per-million-tokens: 20.00
+        source: https://platform.claude.com/docs/en/about-claude/pricing
+        read-on: 2026-12-11
+      # Prompts up to 100K tokens (a bill is about 3K); from the Claude API reference dated 2026-11-03.
+      - model: claude-haiku-5-5
+        input-usd-per-million-tokens: 0.10
+        output-usd-per-million-tokens: 0.50
+        source: https://platform.claude.com/docs/en/about-claude/pricing
+        read-on: 2026-11-03

@@ -1,0 +1,15 @@
+# The measurement runner (see README): reads the samples and writes results/, then exits. No web server.
+spring:
+  main:
+    web-application-type: none
+app:
+  database:
+    # The runner saves nothing. Its own throwaway database lets it run while the app is up, since an
+    # embedded H2 file can be open in one process only.
+    file: target/measure-db/billform-db
+  measurement:
+    samples: samples
+    results: results
+    reference-values: samples/reference-values.json
+    # With --test-set: the manifest and files (see test-set/README.md).
+    test-set: test-set

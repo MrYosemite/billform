@@ -1,0 +1,83 @@
+{
+  "bill" : "samples/sample_1.pdf",
+  "readAt" : "2026-12-17T16:15:04.958175Z",
+  "setup" : {
+    "firstReading" : "gemini-3.5-flash-lite, thinking minimal, one retry after 2 s, 20 s per call",
+    "secondReading" : "gemini-3.8-flash, thinking low, 60 s per call, only if a field is LOW or fails validation"
+  },
+  "ok" : true,
+  "fields" : {
+    "fullName" : {
+      "value" : "ΔΟΚΙΜΟΠΟΥΛΟΣ ΓΕΩΡΓΙΟΣ",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "matchesReference" : true
+    },
+    "streetAddress" : {
+      "value" : "ΠΑΡΑΔΕΙΓΜΑΤΟΣ 12",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "matchesReference" : true
+    },
+    "postalCode" : {
+      "value" : "113 62",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "11362",
+      "matchesReference" : true
+    },
+    "cityArea" : {
+      "value" : "ΑΘΗΝΑ",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "matchesReference" : true
+    },
+    "supplyNumber" : {
+      "value" : "1 23456780-01 4",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "12345678001",
+      "matchesReference" : true
+    }
+  },
+  "mailingAddress" : {
+    "streetAddress" : "ΑΛΛΗΛΟΓΡΑΦΙΑΣ 5",
+    "postalCode" : "152 31",
+    "cityArea" : "ΧΑΛΑΝΔΡΙ"
+  },
+  "issues" : [ ],
+  "accuracy" : {
+    "correct" : 5,
+    "of" : 5,
+    "reference" : "values read by hand from the bill and confirmed by the author; spacing ignored"
+  },
+  "readings" : [ {
+    "role" : "first reading",
+    "modelVersion" : "gemini-3.5-flash-lite",
+    "attempts" : 1,
+    "retries" : 0,
+    "responseTimeMs" : 3531,
+    "tokens" : {
+      "input" : 3043,
+      "output" : 240
+    },
+    "cost" : {
+      "inputUsdPerMillionTokens" : 0.3,
+      "outputUsdPerMillionTokens" : 2.5,
+      "inputCostUsd" : 0.0009129,
+      "outputCostUsd" : 0.0006000,
+      "totalCostUsd" : 0.0015129,
+      "usdToEur" : 0.9242144177,
+      "totalCostEur" : 0.00139824,
+      "priceList" : "https://ai.google.dev/gemini-api/docs/pricing",
+      "priceListReadOn" : "2026-12-11"
+    }
+  } ],
+  "total" : {
+    "modelCalls" : 1,
+    "secondReading" : false,
+    "costUsd" : 0.00151290,
+    "costEur" : 0.00139824,
+    "wallClockMsIncludingRetriesAndWaits" : 3807
+  }
+}

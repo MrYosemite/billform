@@ -1,0 +1,26 @@
+# Secrets: never commit real keys
+.env
+.env.*
+!.env.example
+
+# Build output
+target/
+
+# Runtime data written by the app (may contain personal data from real bills)
+data/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Test set: only its README, the manifest and the generated negative files are committed.
+# test-set/private/ holds real bills and is never committed.
+test-set/*
+!test-set/README.md
+!test-set/manifest.json
+!test-set/negative/
+
+# Python environment for tools/test-set/make_test_set.py
+.venv/

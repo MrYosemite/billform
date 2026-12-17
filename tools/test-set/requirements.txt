@@ -1,0 +1,5 @@
+# For tools/test-set/make_test_set.py only; the app itself needs no Python.
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+pypdf==7.3.1
+pypdfium2==5.15.2

@@ -1,0 +1,332 @@
+{
+  "_about": "The test set beyond the two sample bills; see test-set/README.md. Paths are relative to this folder. valuesOf takes the expected values from samples/reference-values.json; absent lists fields that should come out empty or highlighted; error is the code the upload should be refused with; notABill means every field should come out empty or highlighted, or the model should decline.",
+  "entries": [
+    {
+      "id": "sample_1/blur-light",
+      "file": "variants/sample_1/blur-light.png",
+      "category": "blur-light",
+      "source": "samples/sample_1.pdf: page 1 at 200 dpi, Gaussian blur sigma 1.5",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_1/blur-heavy",
+      "file": "variants/sample_1/blur-heavy.png",
+      "category": "blur-heavy",
+      "source": "samples/sample_1.pdf: page 1 at 200 dpi, Gaussian blur sigma 3.5",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_1/rotated-90",
+      "file": "variants/sample_1/rotated-90.png",
+      "category": "rotated-90",
+      "source": "samples/sample_1.pdf: page 1 at 200 dpi, turned 90 degrees clockwise",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_1/rotated-180",
+      "file": "variants/sample_1/rotated-180.png",
+      "category": "rotated-180",
+      "source": "samples/sample_1.pdf: page 1 at 200 dpi, upside down",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_1/skewed-10",
+      "file": "variants/sample_1/skewed-10.png",
+      "category": "skewed-10",
+      "source": "samples/sample_1.pdf: page 1 at 200 dpi, turned 10 degrees on a white canvas",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_1/dark",
+      "file": "variants/sample_1/dark.png",
+      "category": "dark",
+      "source": "samples/sample_1.pdf: page 1 at 200 dpi, brightness cut to 35%",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_1/low-resolution",
+      "file": "variants/sample_1/low-resolution.png",
+      "category": "low-resolution",
+      "source": "samples/sample_1.pdf: page 1 scaled to 600 px on the long side",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_1/jpeg-quality-10",
+      "file": "variants/sample_1/jpeg-quality-10.jpg",
+      "category": "jpeg-quality-10",
+      "source": "samples/sample_1.pdf: page 1 at 200 dpi saved as JPEG quality 10",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_1/corner-cut",
+      "file": "variants/sample_1/corner-cut.png",
+      "category": "corner-cut",
+      "source": "samples/sample_1.pdf: page 1 at 200 dpi, top-right 35% x 25% replaced by a dark desk",
+      "expect": {
+        "valuesOf": "sample_1",
+        "absent": [
+          "fullName"
+        ]
+      },
+      "notes": "The cut covers the envelope window, where the holder's name is printed (with the mailing address): the name should come out empty or highlighted."
+    },
+    {
+      "id": "sample_1/glare",
+      "file": "variants/sample_1/glare.png",
+      "category": "glare",
+      "source": "samples/sample_1.pdf: page 1 at 200 dpi, bright spot a third of the way down",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": "The spot falls on the payment totals, above the supply details."
+    },
+    {
+      "id": "sample_1/page-2-only",
+      "file": "variants/sample_1/page-2-only.pdf",
+      "category": "page-2-only",
+      "source": "samples/sample_1.pdf: the PDF with page 2 alone",
+      "expect": {
+        "valuesOf": "sample_1",
+        "absent": [
+          "fullName",
+          "streetAddress",
+          "postalCode",
+          "cityArea",
+          "supplyNumber"
+        ]
+      },
+      "notes": "Page 2 has no holder or supply block, but it names the municipality in the charges, so a confidently filled area counts as wrong."
+    },
+    {
+      "id": "sample_1/pages-swapped",
+      "file": "variants/sample_1/pages-swapped.pdf",
+      "category": "pages-swapped",
+      "source": "samples/sample_1.pdf: the PDF with pages 1 and 2 swapped",
+      "expect": {
+        "valuesOf": "sample_1"
+      },
+      "notes": "The values are on what is now page 2."
+    },
+    {
+      "id": "sample_2/blur-light",
+      "file": "variants/sample_2/blur-light.png",
+      "category": "blur-light",
+      "source": "samples/sample_2.pdf: page 1 at 200 dpi, Gaussian blur sigma 1.5",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_2/blur-heavy",
+      "file": "variants/sample_2/blur-heavy.png",
+      "category": "blur-heavy",
+      "source": "samples/sample_2.pdf: page 1 at 200 dpi, Gaussian blur sigma 3.5",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_2/rotated-90",
+      "file": "variants/sample_2/rotated-90.png",
+      "category": "rotated-90",
+      "source": "samples/sample_2.pdf: page 1 at 200 dpi, turned 90 degrees clockwise",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_2/rotated-180",
+      "file": "variants/sample_2/rotated-180.png",
+      "category": "rotated-180",
+      "source": "samples/sample_2.pdf: page 1 at 200 dpi, upside down",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_2/skewed-10",
+      "file": "variants/sample_2/skewed-10.png",
+      "category": "skewed-10",
+      "source": "samples/sample_2.pdf: page 1 at 200 dpi, turned 10 degrees on a white canvas",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_2/dark",
+      "file": "variants/sample_2/dark.png",
+      "category": "dark",
+      "source": "samples/sample_2.pdf: page 1 at 200 dpi, brightness cut to 35%",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_2/low-resolution",
+      "file": "variants/sample_2/low-resolution.png",
+      "category": "low-resolution",
+      "source": "samples/sample_2.pdf: page 1 scaled to 600 px on the long side",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_2/jpeg-quality-10",
+      "file": "variants/sample_2/jpeg-quality-10.jpg",
+      "category": "jpeg-quality-10",
+      "source": "samples/sample_2.pdf: page 1 at 200 dpi saved as JPEG quality 10",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": ""
+    },
+    {
+      "id": "sample_2/corner-cut",
+      "file": "variants/sample_2/corner-cut.png",
+      "category": "corner-cut",
+      "source": "samples/sample_2.pdf: page 1 at 200 dpi, top-right 35% x 25% replaced by a dark desk",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": "The cut covers the payment-code box, not the five fields."
+    },
+    {
+      "id": "sample_2/glare",
+      "file": "variants/sample_2/glare.png",
+      "category": "glare",
+      "source": "samples/sample_2.pdf: page 1 at 200 dpi, bright spot a third of the way down",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": "The spot falls on the consumption chart, below the holder block."
+    },
+    {
+      "id": "sample_2/page-2-only",
+      "file": "variants/sample_2/page-2-only.pdf",
+      "category": "page-2-only",
+      "source": "samples/sample_2.pdf: the PDF with page 2 alone",
+      "expect": {
+        "valuesOf": "sample_2",
+        "absent": [
+          "fullName",
+          "streetAddress",
+          "postalCode",
+          "cityArea",
+          "supplyNumber"
+        ]
+      },
+      "notes": "Page 2 has no holder or supply block, but it names the municipality in the charges, so a confidently filled area counts as wrong."
+    },
+    {
+      "id": "sample_2/pages-swapped",
+      "file": "variants/sample_2/pages-swapped.pdf",
+      "category": "pages-swapped",
+      "source": "samples/sample_2.pdf: the PDF with pages 1 and 2 swapped",
+      "expect": {
+        "valuesOf": "sample_2"
+      },
+      "notes": "The values are on what is now page 2."
+    },
+    {
+      "id": "negative/blank-page",
+      "file": "negative/blank-page.pdf",
+      "category": "blank page",
+      "source": "generated by tools/test-set/make_test_set.py",
+      "expect": {
+        "notABill": true
+      },
+      "notes": "An A4 page with nothing on it; it has a size, so it reaches the model."
+    },
+    {
+      "id": "negative/password-protected",
+      "file": "negative/password-protected.pdf",
+      "category": "password-protected",
+      "source": "generated by tools/test-set/make_test_set.py",
+      "expect": {
+        "error": "PDF_PASSWORD_PROTECTED"
+      },
+      "notes": ""
+    },
+    {
+      "id": "negative/corrupted",
+      "file": "negative/corrupted.pdf",
+      "category": "corrupted",
+      "source": "generated by tools/test-set/make_test_set.py",
+      "expect": {
+        "error": "PDF_UNREADABLE"
+      },
+      "notes": "A PDF header followed by random bytes."
+    },
+    {
+      "id": "negative/empty",
+      "file": "negative/empty.pdf",
+      "category": "empty file",
+      "source": "generated by tools/test-set/make_test_set.py",
+      "expect": {
+        "error": "EMPTY_FILE"
+      },
+      "notes": "0 bytes."
+    },
+    {
+      "id": "negative/text-renamed",
+      "file": "negative/text-renamed.pdf",
+      "category": "wrong type",
+      "source": "generated by tools/test-set/make_test_set.py",
+      "expect": {
+        "error": "UNSUPPORTED_FILE_TYPE"
+      },
+      "notes": "A text file named .pdf."
+    },
+    {
+      "id": "negative/invoice-not-a-bill",
+      "file": "negative/invoice-not-a-bill.png",
+      "category": "not a bill",
+      "source": "generated by tools/test-set/make_test_set.py",
+      "expect": {
+        "notABill": true
+      },
+      "notes": "A hardware-shop invoice in English, with a name and address."
+    },
+    {
+      "id": "negative/photo-heic",
+      "file": "negative/photo.heic",
+      "category": "wrong type",
+      "source": "generated by tools/test-set/make_test_set.py",
+      "expect": {
+        "error": "UNSUPPORTED_FILE_TYPE"
+      },
+      "notes": "HEIC is not accepted (see README)."
+    }
+  ]
+}

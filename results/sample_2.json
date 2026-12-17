@@ -1,0 +1,79 @@
+{
+  "bill" : "samples/sample_2.pdf",
+  "readAt" : "2026-12-17T16:15:10.544361Z",
+  "setup" : {
+    "firstReading" : "gemini-3.5-flash-lite, thinking minimal, one retry after 2 s, 20 s per call",
+    "secondReading" : "gemini-3.8-flash, thinking low, 60 s per call, only if a field is LOW or fails validation"
+  },
+  "ok" : true,
+  "fields" : {
+    "fullName" : {
+      "value" : "ΥΠΟΘΕΤΙΚΗ ΜΑΡΙΑ-ΕΛΕΝΗ",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "matchesReference" : true
+    },
+    "streetAddress" : {
+      "value" : "ΔΟΚΙΜΗΣ 7",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "matchesReference" : true
+    },
+    "postalCode" : {
+      "value" : "546 30",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "54630",
+      "matchesReference" : true
+    },
+    "cityArea" : {
+      "value" : "ΘΕΣΣΑΛΟΝΙΚΗ",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "matchesReference" : true
+    },
+    "supplyNumber" : {
+      "value" : "2 98765432-10 7",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "29876543210",
+      "matchesReference" : true
+    }
+  },
+  "mailingAddress" : null,
+  "issues" : [ ],
+  "accuracy" : {
+    "correct" : 5,
+    "of" : 5,
+    "reference" : "values read by hand from the bill and confirmed by the author; spacing ignored"
+  },
+  "readings" : [ {
+    "role" : "first reading",
+    "modelVersion" : "gemini-3.5-flash-lite",
+    "attempts" : 1,
+    "retries" : 0,
+    "responseTimeMs" : 5440,
+    "tokens" : {
+      "input" : 3043,
+      "output" : 189
+    },
+    "cost" : {
+      "inputUsdPerMillionTokens" : 0.3,
+      "outputUsdPerMillionTokens" : 2.5,
+      "inputCostUsd" : 0.0009129,
+      "outputCostUsd" : 0.0004725,
+      "totalCostUsd" : 0.0013854,
+      "usdToEur" : 0.9242144177,
+      "totalCostEur" : 0.00128041,
+      "priceList" : "https://ai.google.dev/gemini-api/docs/pricing",
+      "priceListReadOn" : "2026-12-11"
+    }
+  } ],
+  "total" : {
+    "modelCalls" : 1,
+    "secondReading" : false,
+    "costUsd" : 0.00138540,
+    "costEur" : 0.00128041,
+    "wallClockMsIncludingRetriesAndWaits" : 5580
+  }
+}

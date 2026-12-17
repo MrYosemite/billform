@@ -1,0 +1,17 @@
+{
+  "_about": "The values printed on each fictional sample bill (see tools/samples/make_sample_bills.py). The measurement runner compares the model's reading with them, ignoring spacing. A bill without an entry is still read, without an accuracy score.",
+  "sample_1": {
+    "fullName": "ΔΟΚΙΜΟΠΟΥΛΟΣ ΓΕΩΡΓΙΟΣ",
+    "streetAddress": "ΠΑΡΑΔΕΙΓΜΑΤΟΣ 12",
+    "postalCode": "113 62",
+    "cityArea": "ΑΘΗΝΑ",
+    "supplyNumber": "1 23456780-01 4"
+  },
+  "sample_2": {
+    "fullName": "ΥΠΟΘΕΤΙΚΗ ΜΑΡΙΑ-ΕΛΕΝΗ",
+    "streetAddress": "ΔΟΚΙΜΗΣ 7",
+    "postalCode": "546 30",
+    "cityArea": "ΘΕΣΣΑΛΟΝΙΚΗ",
+    "supplyNumber": "2 98765432-10 7"
+  }
+}

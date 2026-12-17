@@ -1,0 +1,34 @@
+{
+  "type": "object",
+  "properties": {
+    "fullName": { "$ref": "#/$defs/field" },
+    "streetAddress": { "$ref": "#/$defs/field" },
+    "postalCode": { "$ref": "#/$defs/field" },
+    "cityArea": { "$ref": "#/$defs/field" },
+    "supplyNumber": { "$ref": "#/$defs/field" },
+    "mailingAddress": { "anyOf": [{ "$ref": "#/$defs/address" }, { "type": "null" }] }
+  },
+  "required": ["fullName", "streetAddress", "postalCode", "cityArea", "supplyNumber", "mailingAddress"],
+  "additionalProperties": false,
+  "$defs": {
+    "field": {
+      "type": "object",
+      "properties": {
+        "value": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "confidence": { "type": "string", "enum": ["HIGH", "MEDIUM", "LOW"] }
+      },
+      "required": ["value", "confidence"],
+      "additionalProperties": false
+    },
+    "address": {
+      "type": "object",
+      "properties": {
+        "streetAddress": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "postalCode": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
+        "cityArea": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+      },
+      "required": ["streetAddress", "postalCode", "cityArea"],
+      "additionalProperties": false
+    }
+  }
+}
