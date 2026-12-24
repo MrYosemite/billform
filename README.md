@@ -7,7 +7,7 @@ template per supplier, so any Greek bill can be read. The form highlights only t
 second look, and the operator checks them against the bill shown beside the form, corrects them and
 submits. Every model call is measured: on the two fictional sample bills, all 10 fields came out right,
 with one call per bill, 3.8 and 5.6 seconds, and about €0.0013 per bill. On the 20 of 24 harder copies of
-them measured so far, 99 of 100 fields came out right, and the wrong one was not highlighted (see
+them measured so far, 99 of 100 fields came out right; the wrong one was not highlighted, which has been fixed since (see
 [Measured results](#measured-results)). Each submission records which fields the operator changed,
 which measures accuracy in real use without logging any personal data.
 
@@ -254,9 +254,13 @@ its result file and shows the fields right and the time, retries included.
 | Page 2 only (no holder details on it) | not measured | not measured |
 | Pages swapped | [5 / 5](results/test-set/sample_1_pages-swapped.json), 5.5 s | [5 / 5](results/test-set/sample_2_pages-swapped.json), 2.6 s |
 
-- **The one wrong field was not highlighted.** On the skewed copy of `sample_1` the model gave a number instead
-  of the holder's name, with HIGH confidence. No check caught it, so only the operator's own comparison with
-  the bill would.
+- **The one wrong field was not highlighted.**
+  - *Found:* on the skewed copy of `sample_1` the model gave a number, `300000111222`, as the holder's name, with
+    HIGH confidence. No check caught it, so only the operator's own comparison with the bill would. That
+    result is kept in [results/before-name-fix/](results/before-name-fix/sample_1_skewed-10.json).
+  - *Fixed:* a name with no letters, or with more digits than letters, now fails validation, so it is highlighted
+    and asks for a second reading (`FullNameValidator`).
+  - *After the fix:* that copy has not been measured again yet. The table shows the result from before it.
 - **The same file can be read differently twice.** On the first try at that copy the app asked for a second
   reading, which failed; on the next try the model was sure of its answer, and that is the stored result.
 - **The four missing copies are probably harder ones, so 99 of 100 may be flattering.** All four needed the

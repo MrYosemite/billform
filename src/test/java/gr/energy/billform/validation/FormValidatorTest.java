@@ -73,6 +73,13 @@ class FormValidatorTest {
     }
 
     @Test
+    void aNumberInPlaceOfTheNameIsAnIssue() {
+        BillForm numberAsName = new BillForm("300000111222", "ΑΙΟΛΟΥ 8", "105 51", "ΑΘΗΝΑ", "1 23456789-01 2");
+
+        assertThat(validator.validate(numberAsName)).extracting(ValidationIssue::field).containsExactly(FormField.FULL_NAME);
+    }
+
+    @Test
     void theFirstValidatorInAChainThatFindsAProblemDecides() {
         FieldValidator first = value -> Optional.of(IssueCode.FIELD_REQUIRED);
         FieldValidator second = value -> Optional.of(IssueCode.POSTAL_CODE_NOT_5_DIGITS);

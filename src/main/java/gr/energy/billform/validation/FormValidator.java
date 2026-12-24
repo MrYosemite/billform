@@ -24,13 +24,14 @@ public final class FormValidator {
         Objects.requireNonNull(chains, "chains").forEach((field, validators) -> this.chains.put(field, List.copyOf(validators)));
     }
 
-    /** Every field required; postal code and supply number also checked for their format. */
+    /** Every field required; name, postal code and supply number also checked for their format. */
     public static FormValidator standard() {
         FieldValidator required = new RequiredFieldValidator();
         Map<FormField, List<FieldValidator>> chains = new EnumMap<>(FormField.class);
         for (FormField field : FormField.values()) {
             chains.put(field, List.of(required));
         }
+        chains.put(FormField.FULL_NAME, List.of(required, new FullNameValidator()));
         chains.put(FormField.POSTAL_CODE, List.of(required, new PostalCodeValidator()));
         chains.put(FormField.SUPPLY_NUMBER, List.of(required, new SupplyNumberValidator()));
         return new FormValidator(chains);

@@ -73,6 +73,28 @@ class BillReaderTest {
         assertThat(reading.bill()).isEqualTo(bill(Confidence.HIGH, "105 51", "1 23456789-01 3"));
     }
 
+    /** The answer stored in results/ for the skewed copy of sample_1: a number as the name, with HIGH confidence. */
+    @Test
+    void aNumberReadAsTheNameAsksForASecondReadingEvenWithHighConfidence() {
+        ExtractedBill numberAsName = CLEAR.with(FormField.FULL_NAME, ExtractedField.of("300000111222", Confidence.HIGH));
+        Model second = new Model(CLEAR);
+
+        BillReading reading = reader(new Model(numberAsName), second).read(PAGE);
+
+        assertThat(second.calls).isEqualTo(1);
+        assertThat(reading.bill()).isEqualTo(CLEAR);
+    }
+
+    @Test
+    void aNumberReadAsTheNameIsHighlightedWhenTheSecondReadingFails() {
+        ExtractedBill numberAsName = CLEAR.with(FormField.FULL_NAME, ExtractedField.of("300000111222", Confidence.HIGH));
+        Model second = new Model(new ExtractionException(ExtractionFailure.UNAVAILABLE, "The model service returned an error (HTTP 503).", true, null));
+
+        BillReading reading = reader(new Model(numberAsName), second).read(PAGE);
+
+        assertThat(reading.fieldsToCheck()).containsExactly(FormField.FULL_NAME);
+    }
+
     @Test
     void aClearFieldIsKeptEvenWhenTheSecondReadingLosesIt() {
         ExtractedBill lowCity = bill(Confidence.LOW, "105 51", "1 23456789-01 2");
