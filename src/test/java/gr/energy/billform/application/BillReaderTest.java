@@ -124,6 +124,7 @@ class BillReaderTest {
         assertThat(reading.readings()).hasSize(1);
         assertThat(reading.bill()).isEqualTo(badSupplyNumber);
         assertThat(reading.issues()).extracting(ValidationIssue::field).containsExactly(FormField.SUPPLY_NUMBER);
+        assertThat(reading.secondReadingFailure()).contains("UNAVAILABLE");
         assertThat(second.calls).isEqualTo(1);
     }
 
@@ -139,6 +140,7 @@ class BillReaderTest {
 
         assertThat(reading.readings()).hasSize(1);
         assertThat(reading.bill()).isEqualTo(lowCity);
+        assertThat(reading.secondReadingFailure()).contains("UNEXPECTED");
     }
 
     @Test

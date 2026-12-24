@@ -1,0 +1,21 @@
+2026-12-24T09:53:06.448169Z A_flash-3.8_medium/sample_1: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-24T09:53:06.448444Z B_flash-3.8_low/sample_1: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-24T09:54:33.076566Z sample_1/skewed-10: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T09:55:08.605300Z sample_1/jpeg-quality-10: the first reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-24T09:55:15.376460Z sample_1/corner-cut: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T09:55:28.798456Z sample_1/page-2-only: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T09:55:42.556889Z sample_2/blur-light: the first reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-24T09:56:55.857814Z sample_2/skewed-10: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T09:58:10.740538Z sample_2/page-2-only: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T09:59:16.444245Z negative/blank-page: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:00:19.727078Z negative/invoice-not-a-bill: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:01:04.439959Z A_flash-3.8_medium/sample_1: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:01:04.440184Z B_flash-3.8_low/sample_1: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:02:12.027867Z sample_1/corner-cut: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:02:36.837429Z sample_1/page-2-only: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:03:41.310293Z sample_2/skewed-10: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:04:12.616645Z sample_2/page-2-only: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:04:23.527737Z negative/blank-page: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:04:44.562780Z negative/invoice-not-a-bill: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:06:03.377644Z A_flash-3.8_medium/sample_1: the reading failed (QUOTA_USED_UP): The model service has used up its quota for today. Fill in the form by hand, or try again tomorrow. Nothing was stored for it; run again later to resume from here.
+2026-12-24T10:06:03.378004Z B_flash-3.8_low/sample_1: the reading failed (QUOTA_USED_UP): The model service has used up its quota for today. Fill in the form by hand, or try again tomorrow. Nothing was stored for it; run again later to resume from here.

@@ -50,7 +50,7 @@ app:
     # Whose API reads every bill: gemini or anthropic. Each needs its own key in the environment,
     # GEMINI_API_KEY or ANTHROPIC_API_KEY (see .env.example).
     provider: gemini
-    # Reads every bill: the cheapest and fastest setting that read the sample bills right (results/).
+    # Reads every bill: it read all fields of both sample bills right (results/sample_*.json).
     # For Claude: provider anthropic, name claude-haiku-5-5, effort low.
     name: gemini-3.5-flash-lite
     # How much the model thinks before answering: Gemini's thinking level or Claude's effort level.

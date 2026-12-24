@@ -98,27 +98,37 @@ public final class BillReader {
         List<ExtractionResult> readings = new ArrayList<>(List.of(first));
         ExtractedBill bill = first.bill();
         SecondReadingOutcome outcome = SecondReadingOutcome.NONE;
+        Optional<String> secondReadingFailure = Optional.empty();
         Set<FormField> doubtful = doubtfulFields(bill);
         if (secondReader.isPresent() && !doubtful.isEmpty()) {
             // Field names only: the values are personal data.
             log.info("Reading the bill again with the second model, for {}", doubtful);
-            Optional<ExtractionResult> second = secondReading(secondReader.get(), pages);
-            outcome = second.isPresent() ? SecondReadingOutcome.USED : SecondReadingOutcome.FAILED;
-            if (second.isPresent()) {
-                readings.add(second.get());
-                bill = merge(bill, doubtful, second.get().bill());
+            SecondReading second = secondReading(secondReader.get(), pages);
+            secondReadingFailure = second.failure();
+            outcome = second.result().isPresent() ? SecondReadingOutcome.USED : SecondReadingOutcome.FAILED;
+            if (second.result().isPresent()) {
+                readings.add(second.result().get());
+                bill = merge(bill, doubtful, second.result().get().bill());
             }
         }
         SupplyAddressCrossCheck.Outcome checked = crossCheck.check(bill);
         List<ValidationIssue> issues = new ArrayList<>(validator.validate(checked.bill().toForm()));
         checked.issue().ifPresent(issues::add);
         issues.sort(Comparator.comparing(ValidationIssue::field));
-        BillReading reading = new BillReading(readings, checked.bill(), issues);
+        BillReading reading = new BillReading(readings, checked.bill(), issues, secondReadingFailure);
         logTotals(reading, outcome, millisSince(start));
         return reading;
     }
 
     private enum SecondReadingOutcome { NONE, USED, FAILED }
+
+    /** The second reading's result, or the code of why it failed. */
+    private record SecondReading(Optional<ExtractionResult> result, Optional<String> failure) {
+
+        static SecondReading failed(String code) {
+            return new SecondReading(Optional.empty(), Optional.of(code));
+        }
+    }
 
     /** Failed calls count as calls but add no tokens or cost, which are not known for them. */
     private static void logTotals(BillReading reading, SecondReadingOutcome outcome, long latencyMs) {
@@ -167,16 +177,16 @@ public final class BillReader {
         return merged.withMailingAddress(second.mailingAddress().or(first::mailingAddress));
     }
 
-    private static Optional<ExtractionResult> secondReading(BillExtractor reader, List<PageImage> pages) {
+    private static SecondReading secondReading(BillExtractor reader, List<PageImage> pages) {
         try {
-            return Optional.of(reader.extract(pages));
+            return new SecondReading(Optional.of(reader.extract(pages)), Optional.empty());
         } catch (ExtractionException e) {
             log.warn("The second reading failed, so the first one stands: {}", e.getMessage());
-            return Optional.empty();
+            return SecondReading.failed(e.failure().name());
         } catch (RuntimeException e) {
             // Not one of ours, so its message may quote the bill: the type only.
             log.warn("The second reading failed unexpectedly ({}), so the first one stands", e.getClass().getName());
-            return Optional.empty();
+            return SecondReading.failed("UNEXPECTED");
         }
     }
 }

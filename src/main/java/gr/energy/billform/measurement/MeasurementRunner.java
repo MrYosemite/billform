@@ -20,6 +20,7 @@ import gr.energy.billform.validation.SupplyAddressCrossCheck;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -41,11 +42,13 @@ import org.springframework.stereotype.Component;
 /**
  * Reads every bill in the samples folder and writes one result file per bill. By default it uses the
  * app's own setup, as a user's upload does ({@link ExtractBillUseCase}). With {@code --compare} it reads
- * them instead with each of the three settings the comparison weighed, one folder per setting; that
- * spends three times the quota, so it is never the default.
+ * them instead with each of the settings of {@link ModelComparison}, one folder per setting, and writes
+ * results/model_comparison.md; that spends three times the quota, so it is never the default.
  *
- * <p>It stops at the first bill that cannot be read, such as when the daily quota is used up, and leaves
- * that bill's earlier result file as it was.
+ * <p>By default it stops at the first bill that cannot be read, such as when the daily quota is used up,
+ * and leaves that bill's earlier result file as it was. The comparison and the test set skip what they
+ * have already measured, so a later run goes on where one stopped. Every stop is a line in
+ * results/stopped-runs.txt, so the results do not hide how often the service failed.
  *
  * <p>With {@code --test-set} it measures test-set/manifest.json instead ({@link TestSetMeasurement}), with
  * {@code --limit=N} (files that need the model, default all), {@code --only=prefix,...} and {@code --force},
@@ -55,11 +58,6 @@ import org.springframework.stereotype.Component;
 @Profile("measure")
 class MeasurementRunner implements ApplicationRunner, ExitCodeGenerator {
 
-    /** The settings of results/model_comparison.md: name, model, thinking level. */
-    private static final List<List<String>> COMPARED = List.of(
-            List.of("A_flash-3.8_medium", "gemini-3.8-flash", "medium"),
-            List.of("B_flash-3.8_low", "gemini-3.8-flash", "low"),
-            List.of("C_flash-lite-3.5_minimal", "gemini-3.5-flash-lite", "minimal"));
     private static final int COMPARED_ATTEMPTS = 2;
     private static final Set<String> BILL_EXTENSIONS = Set.of("pdf", "jpg", "jpeg", "png");
 
@@ -110,21 +108,41 @@ class MeasurementRunner implements ApplicationRunner, ExitCodeGenerator {
         JsonNode reference = json.readTree(referenceValues.toFile());
         List<Path> bills = bills();
         if (compare) {
-            for (List<String> setting : COMPARED) {
-                BillReader reader = new BillReader(
-                        new RetryingBillExtractor(extractors.create(ModelProvider.GEMINI, setting.get(1), setting.get(2), model.timeout()),
-                                COMPARED_ATTEMPTS, model.retryBackoff()),
-                        Optional.empty(), validator, new SupplyAddressCrossCheck());
-                Map<String, String> setup = Map.of("reading", setting.get(1) + ", thinking " + setting.get(2)
-                        + ", one retry after " + model.retryBackoff().toSeconds() + " s, no second reading");
-                if (!readAll(bills, upload -> reader.read(preprocessor.toPageImages(upload)), setup,
-                        results.resolve("comparison").resolve(setting.get(0)), reference)) {
-                    return;
-                }
-            }
+            compareModels(bills, reference, args.containsOption("force"));
         } else {
-            readAll(bills, extractBill::extract, defaultSetup(), results, reference);
+            readAll(bills, reference);
         }
+    }
+
+    private void compareModels(List<Path> bills, JsonNode reference, boolean force) throws IOException {
+        ModelComparison comparison = new ModelComparison(json, results.resolve("comparison"), this::comparedReader, System.out);
+        List<String> stopped = comparison.run(bills, reference, force);
+        Path report = results.resolve("model_comparison.md");
+        Files.writeString(report, comparison.render(bills));
+        System.out.println("Wrote " + report);
+        for (String message : stopped) {
+            stopped(message);
+        }
+    }
+
+    /** One setting on its own: the app's one retry, but no second reading, which would mix two models. */
+    private ModelComparison.Reader comparedReader(ModelComparison.Setting setting) {
+        Duration timeout = timeoutOf(setting.model());
+        BillReader reader = new BillReader(
+                new RetryingBillExtractor(extractors.create(ModelProvider.GEMINI, setting.model(), setting.thinking(), timeout),
+                        COMPARED_ATTEMPTS, model.retryBackoff()),
+                Optional.empty(), validator, new SupplyAddressCrossCheck());
+        return new ModelComparison.Reader(upload -> reader.read(preprocessor.toPageImages(upload)),
+                Map.of("reading", setting.model() + ", thinking " + setting.thinking() + ", one retry after "
+                        + model.retryBackoff().toSeconds() + " s, " + timeout.toSeconds() + " s per call, no second reading"));
+    }
+
+    /** What the app gives this model: the second reader is slower and has a longer timeout than the first. */
+    private Duration timeoutOf(String modelName) {
+        return model.secondReadingIfSet()
+                .filter(second -> second.name().equals(modelName))
+                .map(ModelProperties.SecondReading::timeout)
+                .orElse(model.timeout());
     }
 
     private void runTestSet(ApplicationArguments args) throws IOException {
@@ -138,7 +156,16 @@ class MeasurementRunner implements ApplicationRunner, ExitCodeGenerator {
         Path report = results.resolve("test-set-report.md");
         Files.writeString(report, TestSetReport.render(manifest, measurement.currentResults(manifest), Instant.now().toString()));
         System.out.println("Wrote " + report);
-        stopped.ifPresent(this::fail);
+        if (stopped.isPresent()) {
+            stopped(stopped.get());
+        }
+    }
+
+    /** Fails the run and keeps the reason next to the results: an id and a code, never a bill's value. */
+    private void stopped(String message) throws IOException {
+        fail(message);
+        Files.writeString(results.resolve("stopped-runs.txt"), Instant.now() + " " + message + System.lineSeparator(),
+                StandardOpenOption.CREATE, StandardOpenOption.APPEND);
     }
 
     private static Optional<String> option(ApplicationArguments args, String name) {
@@ -151,34 +178,28 @@ class MeasurementRunner implements ApplicationRunner, ExitCodeGenerator {
         return exitCode;
     }
 
-    private interface Reading {
-        BillReading read(byte[] upload);
-    }
-
-    /** @return false if a bill could not be read, after which nothing more is sent */
-    private boolean readAll(List<Path> bills, Reading reading, Map<String, String> setup, Path folder, JsonNode reference)
-            throws IOException {
-        Files.createDirectories(folder);
+    /** Reads each bill with the app's own setup; stops at the first that could not be read. */
+    private void readAll(List<Path> bills, JsonNode reference) throws IOException {
+        Files.createDirectories(results);
         ObjectWriter writer = json.writerWithDefaultPrettyPrinter().with(JsonGenerator.Feature.WRITE_BIGDECIMAL_AS_PLAIN);
         for (Path bill : bills) {
             String name = stem(bill);
             long start = System.nanoTime();
             BillReading result;
             try {
-                result = reading.read(Files.readAllBytes(bill));
+                result = extractBill.extract(Files.readAllBytes(bill));
             } catch (ExtractionException | UnsupportedDocumentException | UnreadableDocumentException e) {
-                fail(name + " could not be read: " + e.getMessage() + " Nothing more was sent; its earlier result file is unchanged.");
-                return false;
+                stopped(name + ": could not be read: " + e.getMessage() + " Nothing more was sent; its earlier result file is unchanged.");
+                return;
             }
             long wallClockMs = Duration.ofNanos(System.nanoTime() - start).toMillis();
             Optional<JsonNode> expected = Optional.ofNullable(reference.get(name));
             Map<String, Object> record = ResultRecord.of(samples.getFileName().resolve(bill.getFileName()).toString(),
-                    setup, result, wallClockMs, expected);
-            Path file = folder.resolve(name + ".json");
+                    defaultSetup(), result, wallClockMs, expected);
+            Path file = results.resolve(name + ".json");
             Files.writeString(file, writer.writeValueAsString(record) + System.lineSeparator());
             System.out.println("Wrote " + file + ": " + summary(record));
         }
-        return true;
     }
 
     private Map<String, String> defaultSetup() {
@@ -219,7 +240,7 @@ class MeasurementRunner implements ApplicationRunner, ExitCodeGenerator {
     }
 
     @SuppressWarnings("unchecked")
-    private static String summary(Map<String, Object> record) {
+    static String summary(Map<String, Object> record) {
         Map<String, Object> total = (Map<String, Object>) record.get("total");
         StringBuilder line = new StringBuilder();
         if (record.get("accuracy") instanceof Map<?, ?> accuracy) {
@@ -234,7 +255,7 @@ class MeasurementRunner implements ApplicationRunner, ExitCodeGenerator {
         return effort.name().toLowerCase(Locale.ROOT);
     }
 
-    private static String stem(Path file) {
+    static String stem(Path file) {
         String name = file.getFileName().toString();
         return name.substring(0, name.lastIndexOf('.'));
     }

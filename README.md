@@ -6,7 +6,8 @@ city or area, and the supply number (αριθμός παροχής). It works fr
 template per supplier, so any Greek bill can be read. The form highlights only the fields worth a
 second look, and the operator checks them against the bill shown beside the form, corrects them and
 submits. Every model call is measured: on the two fictional sample bills, all 10 fields came out right,
-with one call per bill, 3.8 and 5.6 seconds, and about €0.0013 per bill (see
+with one call per bill, 3.8 and 5.6 seconds, and about €0.0013 per bill. On the 20 of 24 harder copies of
+them measured so far, 99 of 100 fields came out right, and the wrong one was not highlighted (see
 [Measured results](#measured-results)). Each submission records which fields the operator changed,
 which measures accuracy in real use without logging any personal data.
 
@@ -160,7 +161,8 @@ them, PowerShell splits it at the dot.
 
    ![The empty page, ready for bills](docs/screenshots/2-empty-light-1440.png)
 
-3. **Wait for the reading.** Each bill takes a few seconds; two are read at a time, and a bar shows the
+3. **Wait for the reading.** A bill usually takes a few seconds, or up to a minute more if it needs a second
+   reading; two are read at a time, and a bar shows the
    progress. Every bill gets a card. A bill that cannot be read still gets one, to fill in by hand. The
    same file chosen twice is read once.
 4. **Compare the bill with the form.** In a window 1200 px wide or wider, the bill is on the left and the
@@ -228,7 +230,60 @@ settings the app uses (`gemini-3.5-flash-lite`, thinking minimal):
 
 Two bills are a small sample: they show that the pipeline works end to end and what a reading costs, not
 how accurate it is on real bills from every supplier. The corrections recorded on each submission
-measure that in real use. Measured on 17 December 2026; the files are `results/sample_*.json`.
+measure that in real use. Measured on 17 December 2026; the files are
+[results/sample_1.json](results/sample_1.json) and [results/sample_2.json](results/sample_2.json).
+
+### Harder copies of the samples
+
+A script makes 12 harder copies of each sample. **20 of the 24 were measured, on 24 December 2026**, one
+stored reading each: 99 of 100 fields right. Two bills and their copies are a small sample. Each cell links to
+its result file and shows the fields right and the time, retries included.
+
+| Variant | `sample_1` | `sample_2` |
+|---|---|---|
+| Light blur | [5 / 5](results/test-set/sample_1_blur-light.json), 2.1 s | [5 / 5](results/test-set/sample_2_blur-light.json), 1.7 s |
+| Heavy blur | [5 / 5](results/test-set/sample_1_blur-heavy.json), 5.0 s | [5 / 5](results/test-set/sample_2_blur-heavy.json), 2.9 s |
+| Turned 90° | [5 / 5](results/test-set/sample_1_rotated-90.json), 2.6 s | [5 / 5](results/test-set/sample_2_rotated-90.json), 2.1 s |
+| Upside down | [5 / 5](results/test-set/sample_1_rotated-180.json), 4.7 s | [5 / 5](results/test-set/sample_2_rotated-180.json), 4.3 s |
+| Skewed 10° | [4 / 5](results/test-set/sample_1_skewed-10.json), 1.8 s | not measured |
+| Dark | [5 / 5](results/test-set/sample_1_dark.json), 2.7 s | [5 / 5](results/test-set/sample_2_dark.json), 2.6 s |
+| Low resolution (600 px) | [5 / 5](results/test-set/sample_1_low-resolution.json), 2.3 s | [5 / 5](results/test-set/sample_2_low-resolution.json), 1.8 s |
+| JPEG quality 10 | [5 / 5](results/test-set/sample_1_jpeg-quality-10.json), 3.7 s | [5 / 5](results/test-set/sample_2_jpeg-quality-10.json), 2.4 s |
+| Top-right corner cut off | not measured | [5 / 5](results/test-set/sample_2_corner-cut.json), 2.9 s |
+| Glare | [5 / 5](results/test-set/sample_1_glare.json), 6.0 s | [5 / 5](results/test-set/sample_2_glare.json), 2.3 s |
+| Page 2 only (no holder details on it) | not measured | not measured |
+| Pages swapped | [5 / 5](results/test-set/sample_1_pages-swapped.json), 5.5 s | [5 / 5](results/test-set/sample_2_pages-swapped.json), 2.6 s |
+
+- **The one wrong field was not highlighted.** On the skewed copy of `sample_1` the model gave a number instead
+  of the holder's name, with HIGH confidence. No check caught it, so only the operator's own comparison with
+  the bill would.
+- **The same file can be read differently twice.** On the first try at that copy the app asked for a second
+  reading, which failed; on the next try the model was sure of its answer, and that is the stored result.
+- **The four missing copies are probably harder ones, so 99 of 100 may be flattering.** All four needed the
+  second reading, and `gemini-3.8-flash` was overloaded until its free daily quota ran out. The runner stores
+  nothing for such a file; every stop is in [results/stopped-runs.txt](results/stopped-runs.txt).
+- **No result here includes a second reading that worked,** so what it adds is not measured yet.
+
+Of the 7 files that are not readable bills, the 5 that must be refused before any model call (corrupted,
+empty, password-protected, and two wrong types) got the expected error, measured on 12 December 2026. The
+other 2, a blank page and a shop invoice, go to the model, and are not measured yet for the same reason.
+Counts per file: [results/test-set-report.md](results/test-set-report.md).
+
+### Models compared
+
+Each setting reads the two samples once, with no second reading. **2 of 6 readings were measured, on
+24 December 2026**, so this is not a comparison yet:
+
+| Setting | Bills read | Fields right | Response time | Average cost per bill |
+|---|---|---|---|---|
+| `gemini-3.8-flash`, thinking medium | 0 of 2 | not measured | not measured | not measured |
+| `gemini-3.8-flash`, thinking low | 0 of 2 | not measured | not measured | not measured |
+| `gemini-3.5-flash-lite`, thinking minimal | 2 of 2 | 10 / 10 | 2.3 s and 3.0 s | €0.0013 |
+
+Summary: [results/model_comparison.md](results/model_comparison.md); one file per reading in
+[results/comparison/](results/comparison/).
+
+### Run and measure it yourself
 
 **Run the tests** (no key needed: every model call is mocked):
 
@@ -245,9 +300,10 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=measure"
 It writes `results/sample_*.json` with each field, its accuracy against `samples/reference-values.json`,
 latency, tokens and cost. It stops with a clear message, and keeps the earlier files, if the key is missing
 or the daily quota is used up. Adding `"-Dspring-boot.run.arguments=--compare"` reads the samples with three
-settings instead (at least six requests, so it is never the default).
+settings instead (at least six requests, so it is never the default) and writes `results/model_comparison.md`.
 
-**Harder test set:** 24 harder copies of the samples (blurred, turned, dark, cut off and so on) and 7 files that should be refused; build and measure it as [test-set/README.md](test-set/README.md) says (`make_test_set.py`, then the measure profile with `--test-set`).
+**Harder copies and files that are not bills:** build and measure them as [test-set/README.md](test-set/README.md)
+says (`make_test_set.py`, then the measure profile with `--test-set`).
 
 ## Which model reads the bills
 
@@ -408,13 +464,13 @@ duplicate check catches the same bill submitted twice. Batch mode is not built.
 
 ## Known gaps / not tested
 
-- **The runner's quota-failure path.** It stops at the first bill that cannot be read and keeps the earlier
-  file; tested only with a missing key, not with a real exhausted quota.
+- **A second reading that works.** Tests cover it with a scripted model; in the stored results
+  `gemini-3.8-flash` never answered (see [Measured results](#measured-results)).
 - **The lock on a card while it submits** was not observed in a browser: the answer comes back too fast.
 - **A real network timeout.** Tests use the retryable error the adapters raise on a timeout, not a slow
   server.
-- **Real phone photos and scans.** Only the fictional sample bills and their generated variants were read by a
-  real model; JPG and PNG uploads are otherwise tested with generated images and a scripted model.
+- **Real phone photos and scans.** The results here cover only the fictional sample bills, copies of them generated
+  by a script, and generated files that are not bills. They say nothing about photos taken with a phone.
 
 ## Next steps
 

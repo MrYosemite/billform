@@ -202,6 +202,35 @@ class TestSetTest {
     }
 
     @Test
+    void aSecondReadingLostToTheServiceStopsTheRunAndStoresNothingForThatFile() throws IOException {
+        Optional<String> stopped = withFailedSecondReading("QUOTA_USED_UP")
+                .run(manifest(), new TestSetMeasurement.Options(List.of("a/"), 10, false), SETUP, Optional.empty());
+
+        assertThat(stopped).hasValueSatisfying(message ->
+                assertThat(message).contains("a/blur", "second reading", "QUOTA_USED_UP"));
+        assertThat(measurement("", Confidence.LOW).currentResults(manifest())).isEmpty();
+    }
+
+    @Test
+    void anUnusableSecondReadingIsAResultAndTheReportSaysSo() throws IOException {
+        TestSetMeasurement measurement = withFailedSecondReading("ANSWER_UNUSABLE");
+
+        Optional<String> stopped = measurement.run(manifest(), new TestSetMeasurement.Options(List.of("a/blur"), 10, false), SETUP, Optional.empty());
+
+        assertThat(stopped).isEmpty();
+        assertThat(measurement.currentResults(manifest()).get("a/blur").path("total").path("modelCalls").asInt()).isEqualTo(2);
+        assertThat(TestSetReport.render(manifest(), measurement.currentResults(manifest()), "2026-12-24T12:00:00Z"))
+                .contains("read, 2 call(s), second reading failed (ANSWER_UNUSABLE)");
+    }
+
+    private TestSetMeasurement withFailedSecondReading(String code) {
+        return new TestSetMeasurement(upload -> {
+            BillReading first = reading("ΥΠΟΘΕΤΙΚΗ ΜΑΡΙΑ", Confidence.LOW);
+            return new BillReading(first.readings(), first.bill(), first.issues(), Optional.of(code));
+        }, JSON, folder.resolve("results/test-set"), testSet.resolve("private/results"), new PrintStream(console, true, StandardCharsets.UTF_8));
+    }
+
+    @Test
     void aPrivateBillsResultStaysInThePrivateFolder() throws IOException {
         TestSetMeasurement measurement = measurement("ΔΕΙΓΜΑΤΟΣ ΑΝΝΑ", Confidence.HIGH);
 

@@ -49,6 +49,7 @@ final class TestSetReport {
     }
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
+    private static final String DAY = "yyyy-MM-dd";
 
     private TestSetReport() {
     }
@@ -159,7 +160,7 @@ final class TestSetReport {
         md.append("Generated ").append(generatedAt).append(" from the stored results and `test-set/manifest.json`")
                 .append(" (by `mvn spring-boot:run -Dspring-boot.run.profiles=measure -Dspring-boot.run.arguments=--test-set`).")
                 .append(" Measured ").append(judged.size()).append(" of ").append(manifest.entries().size()).append(" files.")
-                .append(" No field values appear here.\n\n");
+                .append(measuredBetween(readFiles)).append(" No field values appear here.\n\n");
         judged.stream().filter(file -> file.result().has("setup") && file.entry().expect().needsModel()).reduce((a, b) -> b)
                 .ifPresent(last -> last.result().get("setup").fields().forEachRemaining(setting ->
                         md.append("- ").append(setting.getKey()).append(": ").append(setting.getValue().asText()).append('\n')));
@@ -221,7 +222,27 @@ final class TestSetReport {
     private static String outcome(JsonNode result) {
         return "error".equals(result.path("outcome").asText())
                 ? result.path("status").asText() + " " + result.path("code").asText()
-                : "read, " + result.path("total").path("modelCalls").asText() + " call(s)";
+                : "read, " + result.path("total").path("modelCalls").asText() + " call(s)" + secondReading(result.path("total"));
+    }
+
+    /** Tells a second reading from a retry, which are both a second call. */
+    private static String secondReading(JsonNode total) {
+        if (total.has("secondReadingFailure")) {
+            return ", second reading failed (" + total.path("secondReadingFailure").asText() + ")";
+        }
+        return total.path("secondReading").asBoolean() ? ", with a second reading" : "";
+    }
+
+    /** The first and last day (UTC) a file was read by the model. */
+    private static String measuredBetween(List<FileResult> files) {
+        List<String> days = files.stream().map(file -> file.result().path("measuredAt").asText(""))
+                .filter(time -> time.length() >= DAY.length()).map(time -> time.substring(0, DAY.length())).sorted().toList();
+        if (days.isEmpty()) {
+            return "";
+        }
+        String first = days.get(0);
+        String last = days.get(days.size() - 1);
+        return " Read by the model on " + (first.equals(last) ? first : first + " to " + last) + " (UTC).";
     }
 
     private static String names(List<FieldResult> fields) {

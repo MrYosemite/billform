@@ -39,8 +39,9 @@ import org.springframework.http.ProblemDetail;
  *
  * <p>Quota: a file whose result matches its current bytes is skipped unless {@code force}; at most
  * {@code limit} files that need the model are read per run; and the run stops at the first answer that
- * says the quota is used up or the service is unavailable, so the next run resumes there. Files expected
- * to fail before any model call always run: they cost nothing.
+ * says the quota is used up or the service is unavailable, so the next run resumes there. That holds for
+ * the second reading too: the user would keep the first reading, but stored as a result it would measure
+ * the outage, not the setup. Files expected to fail before any model call always run: they cost nothing.
  */
 final class TestSetMeasurement {
 
@@ -60,6 +61,13 @@ final class TestSetMeasurement {
 
     interface Reading {
         BillReading read(byte[] upload);
+    }
+
+    /** The service, not the file, is why there is no result; the message says which call and why. */
+    private static final class TryLater extends Exception {
+        TryLater(String message) {
+            super(message);
+        }
     }
 
     private final Reading reading;
@@ -114,13 +122,15 @@ final class TestSetMeasurement {
             if (needsModel && missingKey.isPresent()) {
                 return Optional.of(missingKey.get() + " is not set; files that need the model were not read.");
             }
-            Optional<Map<String, Object>> result = measure(entry, bytes, setup);
-            if (result.isEmpty()) {
-                return Optional.of(entry.id() + ": the model service said to try later (quota or availability). "
-                        + "Nothing was stored for it; run again later to resume from here.");
+            Map<String, Object> result;
+            try {
+                result = measure(entry, bytes, setup);
+            } catch (TryLater e) {
+                return Optional.of(entry.id() + ": " + e.getMessage()
+                        + " Nothing was stored for it; run again later to resume from here.");
             }
-            result.get().put("sha256", sha256);
-            write(entry, result.get());
+            result.put("sha256", sha256);
+            write(entry, result);
             if (needsModel) {
                 modelBudget--;
             }
@@ -128,8 +138,7 @@ final class TestSetMeasurement {
         return Optional.empty();
     }
 
-    /** @return what happened, or empty if the service said to try later */
-    private Optional<Map<String, Object>> measure(TestSetManifest.Entry entry, byte[] bytes, Map<String, String> setup) {
+    private Map<String, Object> measure(TestSetManifest.Entry entry, byte[] bytes, Map<String, String> setup) throws TryLater {
         ListAppender<ILoggingEvent> logs = new ListAppender<>();
         Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
         logs.start();
@@ -142,14 +151,18 @@ final class TestSetMeasurement {
                 result = error(ApiExceptionHandler.emptyFileProblem());
             } else {
                 read = reading.read(bytes);
+                Optional<String> lost = read.secondReadingFailure().filter(TestSetMeasurement::saysTryLater);
+                if (lost.isPresent()) {
+                    throw new TryLater("the second reading failed (" + lost.get() + ").");
+                }
                 result = ResultRecord.of(entry.file().getFileName().toString(), setup, read,
                         Duration.ofNanos(System.nanoTime() - start).toMillis(), Optional.empty());
                 result.put("outcome", "read");
                 result.put("status", 200);
             }
         } catch (ExtractionException e) {
-            if (entry.expect().needsModel() && TRY_LATER.contains(e.failure())) {
-                return Optional.empty();
+            if (entry.expect().needsModel() && saysTryLater(e.failure().name())) {
+                throw new TryLater("the first reading failed (" + e.failure() + "): " + e.getMessage());
             }
             result = error(ApiExceptionHandler.readingProblem(e));
         } catch (RuntimeException e) {
@@ -166,7 +179,12 @@ final class TestSetMeasurement {
         stored.putAll(result);
         stored.put("logLinesWithBillValues", linesWithValues(logs.list, valuesToLookFor(entry, read)));
         out.println(entry.id() + ": " + summary(stored));
-        return Optional.of(stored);
+        return stored;
+    }
+
+    /** @param code the name of an {@link ExtractionFailure}, or another code */
+    static boolean saysTryLater(String code) {
+        return TRY_LATER.stream().anyMatch(failure -> failure.name().equals(code));
     }
 
     private static Map<String, Object> error(ProblemDetail problem) {

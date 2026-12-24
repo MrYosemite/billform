@@ -1,0 +1,76 @@
+{
+  "id" : "sample_2/blur-light",
+  "category" : "blur-light",
+  "measuredAt" : "2026-12-24T10:02:40.903435Z",
+  "setup" : {
+    "firstReading" : "gemini-3.5-flash-lite, thinking minimal, one retry after 2 s, 20 s per call",
+    "secondReading" : "gemini-3.8-flash, thinking low, 60 s per call, only if a field is LOW or fails validation"
+  },
+  "bill" : "blur-light.png",
+  "readAt" : "2026-12-24T10:02:40.903225Z",
+  "ok" : true,
+  "fields" : {
+    "fullName" : {
+      "value" : "ΥΠΟΘΕΤΙΚΗ ΜΑΡΙΑ-ΕΛΕΝΗ",
+      "confidence" : "HIGH",
+      "highlighted" : false
+    },
+    "streetAddress" : {
+      "value" : "ΔΟΚΙΜΗΣ 7",
+      "confidence" : "HIGH",
+      "highlighted" : false
+    },
+    "postalCode" : {
+      "value" : "546 30",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "54630"
+    },
+    "cityArea" : {
+      "value" : "ΘΕΣΣΑΛΟΝΙΚΗ",
+      "confidence" : "HIGH",
+      "highlighted" : false
+    },
+    "supplyNumber" : {
+      "value" : "2 98765432-10 7",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "29876543210"
+    }
+  },
+  "mailingAddress" : null,
+  "issues" : [ ],
+  "readings" : [ {
+    "role" : "first reading",
+    "modelVersion" : "gemini-3.5-flash-lite",
+    "attempts" : 1,
+    "retries" : 0,
+    "responseTimeMs" : 1534,
+    "tokens" : {
+      "output" : 189,
+      "input" : 1948
+    },
+    "cost" : {
+      "inputUsdPerMillionTokens" : 0.3,
+      "outputUsdPerMillionTokens" : 2.5,
+      "inputCostUsd" : 0.0005844,
+      "outputCostUsd" : 0.0004725,
+      "totalCostUsd" : 0.0010569,
+      "usdToEur" : 0.9242144177,
+      "totalCostEur" : 0.00097680,
+      "priceList" : "https://ai.google.dev/gemini-api/docs/pricing",
+      "priceListReadOn" : "2026-12-11"
+    }
+  } ],
+  "total" : {
+    "modelCalls" : 1,
+    "secondReading" : false,
+    "costUsd" : 0.00105690,
+    "costEur" : 0.00097680,
+    "wallClockMsIncludingRetriesAndWaits" : 1672
+  },
+  "outcome" : "read",
+  "status" : 200,
+  "logLinesWithBillValues" : 0,
+  "sha256" : "65dadb8250c298a9091449dfde207f89ddeafad6aa9b9dd88a7339452149ee03"
+}

@@ -25,7 +25,7 @@ final class ResultRecord {
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final int COST_DECIMALS = 8;
-    private static final String REFERENCE = "values read by hand from the bill and confirmed by the author; spacing ignored";
+    private static final String REFERENCE = "samples/reference-values.json: what is printed on the fictional bill; a run of spaces counts as one";
 
     private ResultRecord() {
     }
@@ -108,8 +108,10 @@ final class ResultRecord {
         }
         record.put("readings", readings);
         Map<String, Object> total = new LinkedHashMap<>();
-        total.put("modelCalls", calls);
+        // A failed second reading was a call too, though its tokens and cost are not known.
+        total.put("modelCalls", calls + (reading.secondReadingFailure().isPresent() ? 1 : 0));
         total.put("secondReading", reading.readings().size() > 1);
+        reading.secondReadingFailure().ifPresent(code -> total.put("secondReadingFailure", code));
         total.put("costUsd", rounded(totalUsd));
         total.put("costEur", rounded(totalEur));
         total.put("wallClockMsIncludingRetriesAndWaits", wallClockMs);

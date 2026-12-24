@@ -25,14 +25,15 @@ again from every stored result.
 
 ```bash
 set -a; source .env; set +a
-mvn spring-boot:run -Dspring-boot.run.profiles=measure -Dspring-boot.run.arguments="--test-set --only=sample_1/ --limit=12"
+mvn spring-boot:run "-Dspring-boot.run.profiles=measure" "-Dspring-boot.run.arguments=--test-set --only=sample_1/ --limit=12"
 ```
 
 - `--only=prefix,prefix`: only entries whose id starts with one of these (`sample_1/`, `negative/`, `private/`).
 - `--limit=N`: read at most N files that need the model in this run (refused files don't count).
 - `--force`: measure again files that already have a result.
-- A run stops at the first "quota used up" or "service unavailable" answer and stores nothing for that
-  file; the next run starts there.
+- A run stops at the first "quota used up" or "service unavailable" answer, to the first reading or the
+  second, and stores nothing for that file; the next run starts there. Each stop is a line in
+  `results/stopped-runs.txt`. To go on past a file the service keeps failing on, name the others with `--only`.
 
 Results: one JSON per file in `results/test-set/`, and `results/test-set-report.md`, which holds counts and
 codes only, never a field's value.

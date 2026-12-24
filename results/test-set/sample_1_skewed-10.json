@@ -1,0 +1,80 @@
+{
+  "id" : "sample_1/skewed-10",
+  "category" : "skewed-10",
+  "measuredAt" : "2026-12-24T09:54:57.666652Z",
+  "setup" : {
+    "firstReading" : "gemini-3.5-flash-lite, thinking minimal, one retry after 2 s, 20 s per call",
+    "secondReading" : "gemini-3.8-flash, thinking low, 60 s per call, only if a field is LOW or fails validation"
+  },
+  "bill" : "skewed-10.png",
+  "readAt" : "2026-12-24T09:54:57.666444Z",
+  "ok" : true,
+  "fields" : {
+    "fullName" : {
+      "value" : "300000111222",
+      "confidence" : "HIGH",
+      "highlighted" : false
+    },
+    "streetAddress" : {
+      "value" : "ΠΑΡΑΔΕΙΓΜΑΤΟΣ 12",
+      "confidence" : "HIGH",
+      "highlighted" : false
+    },
+    "postalCode" : {
+      "value" : "113 62",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "11362"
+    },
+    "cityArea" : {
+      "value" : "ΑΘΗΝΑ",
+      "confidence" : "HIGH",
+      "highlighted" : false
+    },
+    "supplyNumber" : {
+      "value" : "1 23456780-01 4",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "12345678001"
+    }
+  },
+  "mailingAddress" : {
+    "streetAddress" : "ΑΛΛΗΛΟΓΡΑΦΙΑΣ 5",
+    "postalCode" : "152 31",
+    "cityArea" : "ΧΑΛΑΝΔΡΙ"
+  },
+  "issues" : [ ],
+  "readings" : [ {
+    "role" : "first reading",
+    "modelVersion" : "gemini-3.5-flash-lite",
+    "attempts" : 1,
+    "retries" : 0,
+    "responseTimeMs" : 1685,
+    "tokens" : {
+      "output" : 236,
+      "input" : 1929
+    },
+    "cost" : {
+      "inputUsdPerMillionTokens" : 0.3,
+      "outputUsdPerMillionTokens" : 2.5,
+      "inputCostUsd" : 0.0005787,
+      "outputCostUsd" : 0.0005900,
+      "totalCostUsd" : 0.0011687,
+      "usdToEur" : 0.9242144177,
+      "totalCostEur" : 0.00108013,
+      "priceList" : "https://ai.google.dev/gemini-api/docs/pricing",
+      "priceListReadOn" : "2026-12-11"
+    }
+  } ],
+  "total" : {
+    "modelCalls" : 1,
+    "secondReading" : false,
+    "costUsd" : 0.00116870,
+    "costEur" : 0.00108013,
+    "wallClockMsIncludingRetriesAndWaits" : 1844
+  },
+  "outcome" : "read",
+  "status" : 200,
+  "logLinesWithBillValues" : 0,
+  "sha256" : "d44152e3dec427e5030ea86bdaeb8f3e538b8476688649a14b1a8ca89c52e8df"
+}
