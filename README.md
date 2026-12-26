@@ -3,13 +3,15 @@
 billform reads Greek household electricity bills (PDF, JPG or PNG) with a vision language model
 (Google Gemini) and fills in a contract form: the holder's name, the supply address, postal code,
 city or area, and the supply number (αριθμός παροχής). It works from the image of the page, with no
-template per supplier, so any Greek bill can be read. The form highlights only the fields worth a
-second look, and the operator checks them against the bill shown beside the form, corrects them and
+template per supplier: it is designed to work with bills from any Greek supplier, but the published
+measurements cover only two fictional bills and copies of them. The form highlights the fields the model was
+unsure of or that fail a check; the operator compares the form with the bill shown beside it, corrects it and
 submits. Every model call is measured: on the two fictional sample bills, all 10 fields came out right,
 with one call per bill, 3.2 and 1.8 seconds, and about €0.0013 per bill. On the 20 of 24 harder copies of
-them measured so far, 99 of 100 fields came out right; the wrong one was not highlighted, which has been fixed since (see
-[Measured results](#measured-results)). Each submission records which fields the operator changed,
-which measures accuracy in real use without logging any personal data.
+them measured so far, 99 of 100 fields came out right; the wrong one was not highlighted. A check for that
+error has been added since, covered by tests but not yet measured with the model (see
+[Measured results](#measured-results)). Each submission records which fields the operator changed, so that
+accuracy in real use can be measured without logging any personal data.
 
 ![The split view: the bill on the left, the pre-filled form on the right](docs/screenshots/4-split-view-light-1440.png)
 
@@ -22,7 +24,7 @@ samples, watermarked "SAMPLE - NOT A REAL BILL".*
 
 - **Java 21 or newer** (a JDK, tested with 21 and 26). Check with `java -version`.
 - **Maven 3.9 or newer** (tested with 3.9.16). Check with `mvn -v`. The project has no Maven wrapper.
-- **macOS, Linux or Windows.** Any system that runs Java 21. The commands below are for a terminal on
+- **macOS, Linux or Windows.** It should run wherever Java 21 does, but has been run only on macOS so far. The commands below are for a terminal on
   macOS or Linux; the Windows PowerShell versions follow them where they differ.
 - **Nothing else to install:** no Docker and no database server. Submissions go to an embedded H2
   database, a single file the app creates in `data/`.
@@ -161,8 +163,8 @@ them, PowerShell splits it at the dot.
 
    ![The empty page, ready for bills](docs/screenshots/2-empty-light-1440.png)
 
-3. **Wait for the reading.** A bill usually takes a few seconds, or up to a minute more if it needs a second
-   reading; two are read at a time, and a bar shows the
+3. **Wait for the reading.** In our measurements a bill took 1.7 to 6.0 seconds; a second reading can
+   add up to a minute; two are read at a time, and a bar shows the
    progress. Every bill gets a card. A bill that cannot be read still gets one, to fill in by hand. The
    same file chosen twice is read once.
 4. **Compare the bill with the form.** In a window 1200 px wide or wider, the bill is on the left and the
@@ -230,7 +232,7 @@ settings the app uses (`gemini-3.5-flash-lite`, thinking minimal):
 
 Two bills are a small sample: they show that the pipeline works end to end and what a reading costs, not
 how accurate it is on real bills from every supplier. The corrections recorded on each submission
-measure that in real use. Measured on 26 December 2026; the files are
+can measure that in real use. Measured on 26 December 2026; the files are
 [results/sample_1.json](results/sample_1.json) and [results/sample_2.json](results/sample_2.json). Times vary
 from run to run: the same bills took [3.8 s](https://github.com/MrYosemite/billform/blob/69b0cfb/results/sample_1.json) and [5.6 s](https://github.com/MrYosemite/billform/blob/69b0cfb/results/sample_2.json) on
 17 December, with the same fields right.
@@ -324,7 +326,7 @@ says (`make_test_set.py`, then the measure profile with `--test-set`).
 
 ## Which model reads the bills
 
-- **gemini-3.5-flash-lite** (thinking minimal) reads every bill.
+- **gemini-3.5-flash-lite** (thinking minimal) makes the first reading of each bill.
 - **gemini-3.8-flash** (thinking low) reads a bill again only when a field has LOW confidence or fails
   validation, and replaces only those fields. A bill costs at most three calls: the first reading, one
   retry, one second reading.
@@ -458,7 +460,8 @@ accountability).
   then the session and CSRF cookies marked Secure.
 - **HEIC photos are refused** (415, "unsupported file type"). Java cannot read HEIC without a native
   library, and sending it to Gemini as it is would skip the app's own image checks and break the Claude
-  switch. An iPhone's Safari already sends JPEG, because the page's file picker doesn't list HEIC.
+  switch. An iPhone's Safari should send JPEG, because the page's file picker
+  doesn't list HEIC; this has not been tested on a phone.
 - **Cards live in the page.** A reload, or a session that ends after 30 idle minutes, clears the cards not
   yet submitted. Production would keep them on the server until they are submitted.
 - **No floor or apartment field.** Two flats in one building differ only by supply number. Production would
@@ -494,7 +497,7 @@ duplicate check catches the same bill submitted twice. Batch mode is not built.
 ## Next steps
 
 1. Measure accuracy on many more bills, from different suppliers, as photos and scans; the recorded
-   corrections give this data from real use.
+   corrections can give this data from real use.
 2. Measure an alternative model for the second reading: it depends on `gemini-3.8-flash`, which was mostly
    unavailable in our runs ([results/stopped-runs.txt](results/stopped-runs.txt)).
 3. Move to a paid Gemini project before any real customer bill.
