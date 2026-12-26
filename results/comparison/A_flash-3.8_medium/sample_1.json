@@ -1,0 +1,83 @@
+{
+  "bill" : "samples/sample_1.pdf",
+  "readAt" : "2026-12-25T11:43:04.492666Z",
+  "setup" : {
+    "reading" : "gemini-3.8-flash, thinking medium, one retry after 2 s, 60 s per call, no second reading"
+  },
+  "ok" : true,
+  "fields" : {
+    "fullName" : {
+      "value" : "ΔΟΚΙΜΟΠΟΥΛΟΣ ΓΕΩΡΓΙΟΣ",
+      "confidence" : "MEDIUM",
+      "highlighted" : false,
+      "matchesReference" : true
+    },
+    "streetAddress" : {
+      "value" : "ΠΑΡΑΔΕΙΓΜΑΤΟΣ 12",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "matchesReference" : true
+    },
+    "postalCode" : {
+      "value" : "113 62",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "11362",
+      "matchesReference" : true
+    },
+    "cityArea" : {
+      "value" : "ΑΘΗΝΑ",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "matchesReference" : true
+    },
+    "supplyNumber" : {
+      "value" : "1 23456780-01 4",
+      "confidence" : "HIGH",
+      "highlighted" : false,
+      "canonicalForValidation" : "12345678001",
+      "matchesReference" : true
+    }
+  },
+  "mailingAddress" : {
+    "streetAddress" : "ΑΛΛΗΛΟΓΡΑΦΙΑΣ 5",
+    "postalCode" : "152 31",
+    "cityArea" : "ΧΑΛΑΝΔΡΙ"
+  },
+  "issues" : [ ],
+  "accuracy" : {
+    "correct" : 5,
+    "of" : 5,
+    "reference" : "samples/reference-values.json: what is printed on the fictional bill; a run of spaces counts as one"
+  },
+  "readings" : [ {
+    "role" : "first reading",
+    "modelVersion" : "gemini-3.8-flash",
+    "attempts" : 1,
+    "retries" : 0,
+    "responseTimeMs" : 26457,
+    "tokens" : {
+      "output" : 1060,
+      "input" : 3043
+    },
+    "cost" : {
+      "inputUsdPerMillionTokens" : 0.75,
+      "outputUsdPerMillionTokens" : 3.75,
+      "inputCostUsd" : 0.00228225,
+      "outputCostUsd" : 0.00397500,
+      "totalCostUsd" : 0.00625725,
+      "usdToEur" : 0.9242144177,
+      "totalCostEur" : 0.00578304,
+      "priceList" : "https://ai.google.dev/gemini-api/docs/pricing",
+      "priceListReadOn" : "2026-12-11"
+    }
+  } ],
+  "total" : {
+    "modelCalls" : 1,
+    "secondReading" : false,
+    "costUsd" : 0.00625725,
+    "costEur" : 0.00578304,
+    "wallClockMsIncludingRetriesAndWaits" : 26768
+  },
+  "sha256" : "c8a26f73b0178aa734a3dfa8817c95108cb6fd625e1033b2a41ec275b8237d93"
+}

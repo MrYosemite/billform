@@ -19,3 +19,11 @@
 2026-12-24T10:04:44.562780Z negative/invoice-not-a-bill: the second reading failed (UNAVAILABLE). Nothing was stored for it; run again later to resume from here.
 2026-12-24T10:06:03.377644Z A_flash-3.8_medium/sample_1: the reading failed (QUOTA_USED_UP): The model service has used up its quota for today. Fill in the form by hand, or try again tomorrow. Nothing was stored for it; run again later to resume from here.
 2026-12-24T10:06:03.378004Z B_flash-3.8_low/sample_1: the reading failed (QUOTA_USED_UP): The model service has used up its quota for today. Fill in the form by hand, or try again tomorrow. Nothing was stored for it; run again later to resume from here.
+2026-12-25T11:45:19.427441Z A_flash-3.8_medium/sample_2: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-25T11:45:19.427792Z B_flash-3.8_low/sample_1: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 504). Nothing was stored for it; run again later to resume from here.
+2026-12-25T11:51:37.020192Z A_flash-3.8_medium/sample_2: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-25T11:51:37.020531Z B_flash-3.8_low/sample_1: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-25T15:01:10.555274Z A_flash-3.8_medium/sample_2: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-25T15:01:10.555609Z B_flash-3.8_low/sample_1: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-26T09:56:14.184801Z A_flash-3.8_medium/sample_2: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.
+2026-12-26T09:56:14.185129Z B_flash-3.8_low/sample_1: the reading failed (UNAVAILABLE): The model service returned an error (HTTP 503). Nothing was stored for it; run again later to resume from here.

@@ -6,7 +6,7 @@ city or area, and the supply number (αριθμός παροχής). It works fr
 template per supplier, so any Greek bill can be read. The form highlights only the fields worth a
 second look, and the operator checks them against the bill shown beside the form, corrects them and
 submits. Every model call is measured: on the two fictional sample bills, all 10 fields came out right,
-with one call per bill, 3.8 and 5.6 seconds, and about €0.0013 per bill. On the 20 of 24 harder copies of
+with one call per bill, 3.2 and 1.8 seconds, and about €0.0013 per bill. On the 20 of 24 harder copies of
 them measured so far, 99 of 100 fields came out right; the wrong one was not highlighted, which has been fixed since (see
 [Measured results](#measured-results)). Each submission records which fields the operator changed,
 which measures accuracy in real use without logging any personal data.
@@ -225,13 +225,18 @@ settings the app uses (`gemini-3.5-flash-lite`, thinking minimal):
 
 | Bill | Fields right | Model calls | Time | Cost |
 |---|---|---|---|---|
-| `sample_1.pdf`: text PDF, 2 pages | 5 / 5 | 1 | 3.8 s | €0.0014 |
-| `sample_2.pdf`: scanned (image only), 2 pages | 5 / 5 | 1 | 5.6 s | €0.0013 |
+| `sample_1.pdf`: text PDF, 2 pages | 5 / 5 | 1 | 3.2 s | €0.0014 |
+| `sample_2.pdf`: scanned (image only), 2 pages | 5 / 5 | 1 | 1.8 s | €0.0013 |
 
 Two bills are a small sample: they show that the pipeline works end to end and what a reading costs, not
 how accurate it is on real bills from every supplier. The corrections recorded on each submission
-measure that in real use. Measured on 17 December 2026; the files are
-[results/sample_1.json](results/sample_1.json) and [results/sample_2.json](results/sample_2.json).
+measure that in real use. Measured on 26 December 2026; the files are
+[results/sample_1.json](results/sample_1.json) and [results/sample_2.json](results/sample_2.json). Times vary
+from run to run: the same bills took [3.8 s](https://github.com/MrYosemite/billform/blob/69b0cfb/results/sample_1.json) and [5.6 s](https://github.com/MrYosemite/billform/blob/69b0cfb/results/sample_2.json) on
+17 December, with the same fields right.
+
+All the runs below used Gemini's free tier. What they say about a model being unavailable holds for these
+runs on these dates only.
 
 ### Harder copies of the samples
 
@@ -260,12 +265,15 @@ its result file and shows the fields right and the time, retries included.
     result is kept in [results/before-name-fix/](results/before-name-fix/sample_1_skewed-10.json).
   - *Fixed:* a name with no letters, or with more digits than letters, now fails validation, so it is highlighted
     and asks for a second reading (`FullNameValidator`).
-  - *After the fix:* that copy has not been measured again yet. The table shows the result from before it.
+  - *After the fix:* tests cover the new check with this same value, but the copy has not been read again by the
+    model: the runs of 25 and 26 December stopped before reaching it. The table shows the result from before
+    the fix.
 - **The same file can be read differently twice.** On the first try at that copy the app asked for a second
   reading, which failed; on the next try the model was sure of its answer, and that is the stored result.
 - **The four missing copies are probably harder ones, so 99 of 100 may be flattering.** All four needed the
-  second reading, and `gemini-3.8-flash` was overloaded until its free daily quota ran out. The runner stores
-  nothing for such a file; every stop is in [results/stopped-runs.txt](results/stopped-runs.txt).
+  second reading, and on 24 December `gemini-3.8-flash` answered with errors until its free daily quota ran out.
+  The runner stores nothing for such a file and writes each stop to
+  [results/stopped-runs.txt](results/stopped-runs.txt).
 - **No result here includes a second reading that worked,** so what it adds is not measured yet.
 
 Of the 7 files that are not readable bills, the 5 that must be refused before any model call (corrupted,
@@ -275,14 +283,19 @@ Counts per file: [results/test-set-report.md](results/test-set-report.md).
 
 ### Models compared
 
-Each setting reads the two samples once, with no second reading. **2 of 6 readings were measured, on
-24 December 2026**, so this is not a comparison yet:
+**Incomplete.** Each setting should read the two samples once, with no second reading. **3 of 6 readings were
+measured, on 24 and 25 December 2026**:
 
 | Setting | Bills read | Fields right | Response time | Average cost per bill |
 |---|---|---|---|---|
-| `gemini-3.8-flash`, thinking medium | 0 of 2 | not measured | not measured | not measured |
+| `gemini-3.8-flash`, thinking medium | 1 of 2 (`sample_1`) | 5 / 5 | 26.5 s | €0.0058 |
 | `gemini-3.8-flash`, thinking low | 0 of 2 | not measured | not measured | not measured |
 | `gemini-3.5-flash-lite`, thinking minimal | 2 of 2 | 10 / 10 | 2.3 s and 3.0 s | €0.0013 |
+
+One reading of `gemini-3.8-flash` does not support any conclusion about which model is better. In these runs, from
+24 to 26 December 2026, it answered once; the other tries ended in errors or a used-up quota
+([results/stopped-runs.txt](results/stopped-runs.txt); it leaves out one run on 25 December that was ended by
+hand because the computer went to sleep).
 
 Summary: [results/model_comparison.md](results/model_comparison.md); one file per reading in
 [results/comparison/](results/comparison/).
@@ -468,8 +481,10 @@ duplicate check catches the same bill submitted twice. Batch mode is not built.
 
 ## Known gaps / not tested
 
-- **A second reading that works.** Tests cover it with a scripted model; in the stored results
-  `gemini-3.8-flash` never answered (see [Measured results](#measured-results)).
+- **A second reading that works.** Tests cover it with a scripted model; no stored result
+  includes one that worked. `gemini-3.8-flash` answered once in our runs, in the model comparison and not as a
+  second reading (see [Measured results](#measured-results)).
+- **The name check on the skewed copy that led to it.** Tests cover it; the copy has not been read again since.
 - **The lock on a card while it submits** was not observed in a browser: the answer comes back too fast.
 - **A real network timeout.** Tests use the retryable error the adapters raise on a timeout, not a slow
   server.
@@ -480,9 +495,11 @@ duplicate check catches the same bill submitted twice. Batch mode is not built.
 
 1. Measure accuracy on many more bills, from different suppliers, as photos and scans; the recorded
    corrections give this data from real use.
-2. Move to a paid Gemini project before any real customer bill.
-3. Retention and deletion for submissions; PostgreSQL and SSO for production.
-4. Run the same bills on Claude to compare vendors, now a configuration change.
+2. Measure an alternative model for the second reading: it depends on `gemini-3.8-flash`, which was mostly
+   unavailable in our runs ([results/stopped-runs.txt](results/stopped-runs.txt)).
+3. Move to a paid Gemini project before any real customer bill.
+4. Retention and deletion for submissions; PostgreSQL and SSO for production.
+5. Run the same bills on Claude to compare vendors, now a configuration change.
 
 ## License
 

@@ -168,7 +168,7 @@ final class ModelComparison {
             String last = days.get(days.size() - 1);
             md.append(", on ").append(first.equals(last) ? first : first + " to " + last).append(" (UTC)");
         }
-        md.append(".\n\nEach setting read each fictional sample bill once, so this is a very small sample: it shows whether a setting")
+        md.append(".\n\nEach setting reads each fictional sample bill at most once, so this is a very small sample: it shows whether a setting")
                 .append(" can read these bills, what it costs and roughly how long it takes, not how accurate it is on real bills.")
                 .append(" There is no second reading here. Runs that stopped because the service failed are in `stopped-runs.txt`.\n\n");
         md.append("## By setting\n\n| Setting | Model, thinking | Bills read | Fields right | Response time per bill | Failed attempts before an answer")
